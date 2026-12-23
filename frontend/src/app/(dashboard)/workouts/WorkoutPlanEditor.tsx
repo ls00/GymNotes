@@ -486,7 +486,10 @@ export default function WorkoutPlanEditor({
                             type="checkbox"
                             checked={set.isWarmup}
                             onChange={(event) =>
-                              updateSet(item.id, set.id, { isWarmup: event.target.checked })
+                              updateSet(item.id, set.id, {
+                                isWarmup: event.target.checked,
+                                ...(event.target.checked ? { reps: 0, weightKg: 0 } : {}),
+                              })
                             }
                             className="h-4 w-4 accent-brand"
                           />
@@ -511,7 +514,10 @@ export default function WorkoutPlanEditor({
                           inputMode="numeric"
                           increments={[-30, 30]}
                           onChange={(durationSeconds) =>
-                            updateSet(item.id, set.id, { durationSeconds })
+                            updateSet(item.id, set.id, {
+                              durationSeconds,
+                              ...(durationSeconds > 0 ? { reps: 0, weightKg: 0 } : {}),
+                            })
                           }
                         />
                       </div>
