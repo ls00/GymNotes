@@ -37,7 +37,7 @@ public class Exercise {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "exercise_secondary_muscle_groups",
             joinColumns = @JoinColumn(name = "exercise_id")

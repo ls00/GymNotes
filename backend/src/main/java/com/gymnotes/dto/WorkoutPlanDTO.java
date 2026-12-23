@@ -57,7 +57,7 @@ public record WorkoutPlanDTO(
                                     .toList(),
                             firstSet.getTechnique(),
                             firstSet.getExercise().getSecondaryMuscleGroups() != null
-                                    ? firstSet.getExercise().getSecondaryMuscleGroups()
+                                    ? List.copyOf(firstSet.getExercise().getSecondaryMuscleGroups())
                                     : List.<MuscleGroup>of());
                 })
                 .toList();
