@@ -25,7 +25,20 @@ export function useAuth() {
     queryKey: ["auth", "me"],
     queryFn: async () => {
       const response = await api.get<UserSummary>("/users/me");
+      localStorage.setItem("gymnotes_user", JSON.stringify(response.data));
       return response.data;
+    },
+    initialData: () => {
+      if (typeof window === "undefined") return undefined;
+      const storedUser = localStorage.getItem("gymnotes_user");
+      if (!storedUser) return undefined;
+
+      try {
+        return JSON.parse(storedUser) as UserSummary;
+      } catch {
+        localStorage.removeItem("gymnotes_user");
+        return undefined;
+      }
     },
     enabled: typeof window !== "undefined" && !!localStorage.getItem("gymnotes_token"),
     retry: false,
