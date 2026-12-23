@@ -118,6 +118,8 @@ public class WorkoutService {
                             : WorkoutTechnique.NORMAL)
                     .durationMinutes(setDto.durationMinutes())
                     .distanceKm(setDto.distanceKm())
+                    .restSeconds(setDto.restSeconds())
+                    .durationSeconds(setDto.durationSeconds())
                     .build();
 
             session.addSet(set);
@@ -219,6 +221,9 @@ public class WorkoutService {
                                 : WorkoutTechnique.NORMAL)
                         .durationMinutes(plannedSet.durationMinutes())
                         .distanceKm(plannedSet.distanceKm())
+                        .restSeconds(plannedSet.restSeconds())
+                        .isWarmup(Boolean.TRUE.equals(plannedSet.isWarmup()))
+                        .durationSeconds(plannedSet.durationSeconds())
                         .build());
             }
         }

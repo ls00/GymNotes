@@ -55,5 +55,11 @@ public class WorkoutSet {
 
     @Column(name = "distance_km", precision = 7, scale = 2)
     private BigDecimal distanceKm;
+
+    @Column(name = "rest_seconds")
+    private Integer restSeconds;
+
+    @Column(name = "duration_seconds")
+    private Integer durationSeconds;
 }
 

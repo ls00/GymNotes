@@ -13,7 +13,7 @@ public record WorkoutPlanSetDTO(
         Integer setOrder,
 
         @NotNull(message = "O número de repetições é obrigatório.")
-        @Positive(message = "O número de repetições deve ser maior que zero.")
+        @PositiveOrZero(message = "O número de repetições deve ser maior ou igual a zero.")
         Integer reps,
 
         @NotNull(message = "A carga em kg é obrigatória.")
@@ -24,9 +24,17 @@ public record WorkoutPlanSetDTO(
         Integer durationMinutes,
 
         @DecimalMin(value = "0.0", message = "A distância deve ser maior ou igual a zero.")
-        BigDecimal distanceKm
+        BigDecimal distanceKm,
+
+        @PositiveOrZero(message = "O descanso deve ser maior ou igual a zero.")
+        Integer restSeconds,
+
+        Boolean isWarmup,
+
+        @PositiveOrZero(message = "A duração em segundos deve ser maior ou igual a zero.")
+        Integer durationSeconds
 ) {
     public WorkoutPlanSetDTO(Integer setOrder, Integer reps, BigDecimal weightKg) {
-        this(setOrder, reps, weightKg, null, null);
+        this(setOrder, reps, weightKg, null, null, null, false, null);
     }
 }

@@ -45,7 +45,13 @@ public record WorkoutSetDTO(
     Integer durationMinutes,
 
     @PositiveOrZero(message = "A distância deve ser maior ou igual a zero.")
-    BigDecimal distanceKm
+    BigDecimal distanceKm,
+
+    @PositiveOrZero(message = "O descanso deve ser maior ou igual a zero.")
+    Integer restSeconds,
+
+    @PositiveOrZero(message = "A duração em segundos deve ser maior ou igual a zero.")
+    Integer durationSeconds
 ) {
     public WorkoutSetDTO(
             UUID id,
@@ -57,7 +63,24 @@ public record WorkoutSetDTO(
             BigDecimal rpe,
             Boolean isWarmup
     ) {
-        this(id, exerciseId, exerciseName, setOrder, reps, weightKg, rpe, isWarmup, null, null, null);
+        this(id, exerciseId, exerciseName, setOrder, reps, weightKg, rpe, isWarmup, null, null, null, null, null);
+    }
+
+    public WorkoutSetDTO(
+            UUID id,
+            UUID exerciseId,
+            String exerciseName,
+            Integer setOrder,
+            Integer reps,
+            BigDecimal weightKg,
+            BigDecimal rpe,
+            Boolean isWarmup,
+            WorkoutTechnique technique,
+            Integer durationMinutes,
+            BigDecimal distanceKm
+    ) {
+        this(id, exerciseId, exerciseName, setOrder, reps, weightKg, rpe, isWarmup,
+                technique, durationMinutes, distanceKm, null, null);
     }
 
     public static WorkoutSetDTO fromEntity(WorkoutSet set) {
@@ -76,6 +99,8 @@ public record WorkoutSetDTO(
             .technique(set.getTechnique())
             .durationMinutes(set.getDurationMinutes())
             .distanceKm(set.getDistanceKm())
+            .restSeconds(set.getRestSeconds())
+            .durationSeconds(set.getDurationSeconds())
             .build();
     }
 }

@@ -23,6 +23,9 @@ interface PlannedSetDraft {
   weightKg: number;
   durationMinutes: number;
   distanceKm: number;
+  restSeconds: number;
+  isWarmup: boolean;
+  durationSeconds: number;
 }
 
 interface PlannedExerciseDraft {
@@ -42,9 +45,21 @@ function createPlannedSet(
   reps = 8,
   weightKg = 0,
   durationMinutes = 20,
-  distanceKm = 0
+  distanceKm = 0,
+  restSeconds = 90,
+  isWarmup = false,
+  durationSeconds = 0
 ): PlannedSetDraft {
-  return { id: crypto.randomUUID(), reps, weightKg, durationMinutes, distanceKm };
+  return {
+    id: crypto.randomUUID(),
+    reps,
+    weightKg,
+    durationMinutes,
+    distanceKm,
+    restSeconds,
+    isWarmup,
+    durationSeconds,
+  };
 }
 
 function createPlannedExercises(plan: WorkoutPlan | null): PlannedExerciseDraft[] {
@@ -63,7 +78,10 @@ function createPlannedExercises(plan: WorkoutPlan | null): PlannedExerciseDraft[
         set.reps,
         set.weightKg,
         set.durationMinutes ?? 20,
-        set.distanceKm ?? 0
+        set.distanceKm ?? 0,
+        set.restSeconds ?? 90,
+        set.isWarmup ?? false,
+        set.durationSeconds ?? 0
       )
     ),
   }));
@@ -105,7 +123,10 @@ export default function WorkoutPlanEditor({
     exerciseId: string,
     setId: string,
     updates: Partial<
-      Pick<PlannedSetDraft, "reps" | "weightKg" | "durationMinutes" | "distanceKm">
+      Pick<
+        PlannedSetDraft,
+        "reps" | "weightKg" | "durationMinutes" | "distanceKm" | "restSeconds" | "isWarmup" | "durationSeconds"
+      >
     >
   ) => {
     setPlannedExercises((current) =>
@@ -140,7 +161,10 @@ export default function WorkoutPlanEditor({
                   item.sets.at(-1)?.reps ?? 8,
                   item.sets.at(-1)?.weightKg ?? 0,
                   item.sets.at(-1)?.durationMinutes ?? 20,
-                  item.sets.at(-1)?.distanceKm ?? 0
+                  item.sets.at(-1)?.distanceKm ?? 0,
+                  item.sets.at(-1)?.restSeconds ?? 90,
+                  item.sets.at(-1)?.isWarmup ?? false,
+                  item.sets.at(-1)?.durationSeconds ?? 0
                 ),
               ],
             }
@@ -180,14 +204,14 @@ export default function WorkoutPlanEditor({
           exercise.sets.length === 0 ||
           exercise.sets.some(
             (set) => exercise.exercise.muscleGroup === "CARDIO"
-              ? !Number.isInteger(set.durationMinutes) ||
-                set.durationMinutes <= 0 ||
-                !Number.isFinite(set.distanceKm) ||
-                set.distanceKm < 0
-              : !Number.isInteger(set.reps) ||
-                set.reps <= 0 ||
+              ? (!Number.isInteger(set.durationMinutes) || set.durationMinutes <= 0) &&
+                (!Number.isInteger(set.durationSeconds) || set.durationSeconds <= 0)
+              : (set.durationSeconds <= 0 &&
+                  (!Number.isInteger(set.reps) || set.reps <= 0)) ||
                 !Number.isFinite(set.weightKg) ||
-                set.weightKg < 0
+                set.weightKg < 0 ||
+                !Number.isInteger(set.restSeconds) ||
+                set.restSeconds < 0
           )
       )
     ) {
@@ -212,6 +236,9 @@ export default function WorkoutPlanEditor({
             item.exercise.muscleGroup === "CARDIO" ? set.durationMinutes : undefined,
           distanceKm:
             item.exercise.muscleGroup === "CARDIO" ? set.distanceKm : undefined,
+          restSeconds: set.restSeconds,
+          isWarmup: set.isWarmup,
+          durationSeconds: set.durationSeconds > 0 ? set.durationSeconds : undefined,
         })),
       })),
     };
@@ -453,6 +480,41 @@ export default function WorkoutPlanEditor({
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
+                      <div className="col-span-4 grid gap-2 rounded-lg border border-border/70 p-2 sm:grid-cols-[10rem_1fr_1fr]">
+                        <label className="flex min-h-9 items-center gap-2 text-[10px] font-semibold text-muted">
+                          <input
+                            type="checkbox"
+                            checked={set.isWarmup}
+                            onChange={(event) =>
+                              updateSet(item.id, set.id, { isWarmup: event.target.checked })
+                            }
+                            className="h-4 w-4 accent-brand"
+                          />
+                          Aquecimento
+                        </label>
+                        <SetValueInput
+                          label={`Descanso da série ${setIndex + 1} em segundos`}
+                          value={set.restSeconds}
+                          min={0}
+                          step={15}
+                          inputMode="numeric"
+                          increments={[-30, 30]}
+                          onChange={(restSeconds) =>
+                            updateSet(item.id, set.id, { restSeconds })
+                          }
+                        />
+                        <SetValueInput
+                          label={`Duração da série ${setIndex + 1} em segundos`}
+                          value={set.durationSeconds}
+                          min={0}
+                          step={5}
+                          inputMode="numeric"
+                          increments={[-30, 30]}
+                          onChange={(durationSeconds) =>
+                            updateSet(item.id, set.id, { durationSeconds })
+                          }
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>

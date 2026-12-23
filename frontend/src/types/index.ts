@@ -69,6 +69,9 @@ export interface WorkoutPlanSet {
   weightKg: number;
   durationMinutes?: number | null;
   distanceKm?: number | null;
+  restSeconds?: number | null;
+  isWarmup?: boolean;
+  durationSeconds?: number | null;
 }
 
 export type WorkoutTechnique =
@@ -106,6 +109,8 @@ export interface WorkoutSet {
   technique?: WorkoutTechnique;
   durationMinutes?: number | null;
   distanceKm?: number | null;
+  restSeconds?: number | null;
+  durationSeconds?: number | null;
 }
 
 export interface CreateWorkoutSession {

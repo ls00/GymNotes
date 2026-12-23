@@ -53,7 +53,10 @@ public record WorkoutPlanDTO(
                                             set.getReps(),
                                             set.getWeightKg(),
                                             set.getDurationMinutes(),
-                                            set.getDistanceKm()))
+                                            set.getDistanceKm(),
+                                            set.getRestSeconds(),
+                                            set.getIsWarmup(),
+                                            set.getDurationSeconds()))
                                     .toList(),
                             firstSet.getTechnique(),
                             firstSet.getExercise().getSecondaryMuscleGroups() != null
